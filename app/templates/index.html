@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Gestion des accès</p>
+      <h1>{{ parking_name }}</h1>
+    </div>
+    <a class="button button-primary" href="/vehicles/new">Créer un véhicule</a>
+  </section>
+
+  <section class="stats-grid">
+    <article class="stat">
+      <span class="stat-label">Capacité</span>
+      <strong>{{ parking.capacity }}</strong>
+    </article>
+    <article class="stat">
+      <span class="stat-label">Présents</span>
+      <strong>{{ parking.nb_vehicles }}</strong>
+    </article>
+    <article class="stat">
+      <span class="stat-label">Occupation</span>
+      <strong>{{ parking.occupation_rate }}%</strong>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Remplissage</h2>
+      <span>{{ parking.nb_vehicles }} / {{ parking.capacity }} places</span>
+    </div>
+    <div class="meter" aria-label="Taux d'occupation">
+      <div class="meter-fill" style="width: {{ parking.occupation_rate }}%"></div>
+    </div>
+  </section>
+
+  <section class="layout-two">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Véhicules présents</h2>
+        <span>{{ parked_vehicles|length }}</span>
+      </div>
+      {% if parked_vehicles %}
+        <div class="vehicle-list">
+          {% for vehicle in parked_vehicles %}
+            <a class="vehicle-row" href="/vehicles/{{ vehicle.plate }}">
+              <span>
+                <strong>{{ vehicle.plate }}</strong>
+                <small>{{ vehicle.vehicle_type }} · {{ vehicle.owner or "Sans propriétaire" }}</small>
+              </span>
+              <span class="muted">
+                depuis {{ vehicle.parked_since.strftime("%d/%m/%Y %H:%M") }}
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty">Aucun véhicule n'est actuellement dans le parking.</p>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Créer un événement</h2>
+      </div>
+      <form class="form" method="post" action="/events">
+        <label for="plate">Véhicule</label>
+        <select id="plate" name="plate" required>
+          {% for vehicle in vehicles %}
+            <option value="{{ vehicle.plate }}">{{ vehicle.plate }} - {{ vehicle.owner or vehicle.vehicle_type }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="event_type">Événement</label>
+        <select id="event_type" name="event_type" required>
+          <option value="entry">Entrée</option>
+          <option value="exit">Sortie</option>
+        </select>
+
+        <label for="event_datetime">Date et heure</label>
+        <input id="event_datetime" name="event_datetime" type="datetime-local" value="{{ now_value }}" required>
+
+        <button class="button button-primary" type="submit" {% if not vehicles %}disabled{% endif %}>Enregistrer</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

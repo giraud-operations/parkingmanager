@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% if vehicle %}
+    <section class="page-title">
+      <div>
+        <p class="eyebrow">Fiche véhicule</p>
+        <h1>{{ vehicle.plate }}</h1>
+      </div>
+      <a class="button" href="/vehicles/{{ vehicle.plate }}/edit">Modifier</a>
+    </section>
+
+    <section class="detail-grid">
+      <article class="stat">
+        <span class="stat-label">Type</span>
+        <strong>{{ vehicle.vehicle_type }}</strong>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Propriétaire</span>
+        <strong>{{ vehicle.owner or "-" }}</strong>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Statut</span>
+        {% if vehicle.is_parked %}
+          <strong>Garé</strong>
+        {% else %}
+          <strong>Extérieur</strong>
+        {% endif %}
+      </article>
+      {% if vehicle.is_parked %}
+        <article class="stat">
+          <span class="stat-label">Durée</span>
+          <strong>{{ vehicle.parked_duration }}</strong>
+        </article>
+      {% endif %}
+    </section>
+
+    <section class="layout-two">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Nouvel événement</h2>
+        </div>
+        <form class="form" method="post" action="/vehicles/{{ vehicle.plate }}/events">
+          <label for="event_type">Événement</label>
+          <select id="event_type" name="event_type" required>
+            <option value="entry">Entrée</option>
+            <option value="exit">Sortie</option>
+          </select>
+
+          <label for="event_datetime">Date et heure</label>
+          <input id="event_datetime" name="event_datetime" type="datetime-local" value="{{ now_value }}" required>
+
+          <button class="button button-primary" type="submit">Enregistrer</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Historique</h2>
+          <span>{{ events|length }}</span>
+        </div>
+        {% if events %}
+          <div class="timeline">
+            {% for event in events %}
+              <div class="timeline-item">
+                <span class="badge {% if event.event_type == 'entry' %}badge-in{% else %}badge-out{% endif %}">
+                  {% if event.event_type == 'entry' %}Entrée{% else %}Sortie{% endif %}
+                </span>
+                <span>{{ event.event_datetime.strftime("%d/%m/%Y %H:%M") }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="empty">Aucun événement pour ce véhicule.</p>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

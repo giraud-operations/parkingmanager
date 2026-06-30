@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-title">
+    <div>
+      <p class="eyebrow">Vue globale</p>
+      <h1>Parking</h1>
+    </div>
+    <a class="button button-primary" href="/vehicles/new">Nouveau véhicule</a>
+  </section>
+
+  <section class="stats-grid">
+    <article class="stat">
+      <span class="stat-label">Capacité</span>
+      <strong>{{ parking.capacity }}</strong>
+    </article>
+    <article class="stat">
+      <span class="stat-label">Présents</span>
+      <strong>{{ parking.nb_vehicles }}</strong>
+    </article>
+    <article class="stat">
+      <span class="stat-label">Occupation</span>
+      <strong>{{ parking.occupation_rate }}%</strong>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Tous les véhicules</h2>
+      <span>{{ vehicles|length }}</span>
+    </div>
+    {% if vehicles %}
+      <table>
+        <thead>
+          <tr>
+            <th>Plaque</th>
+            <th>Type</th>
+            <th>Propriétaire</th>
+            <th>Statut</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for vehicle in vehicles %}
+            <tr>
+              <td><strong>{{ vehicle.plate }}</strong></td>
+              <td>{{ vehicle.vehicle_type }}</td>
+              <td>{{ vehicle.owner or "-" }}</td>
+              <td>
+                {% if vehicle.is_parked %}
+                  <span class="badge badge-in">Garé</span>
+                {% else %}
+                  <span class="badge badge-out">Extérieur</span>
+                {% endif %}
+              </td>
+              <td><a href="/vehicles/{{ vehicle.plate }}">Ouvrir</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">Aucun véhicule enregistré.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Derniers événements</h2>
+    </div>
+    {% if latest_events %}
+      <div class="timeline">
+        {% for event in latest_events %}
+          <div class="timeline-item">
+            <span class="badge {% if event.event_type == 'entry' %}badge-in{% else %}badge-out{% endif %}">
+              {% if event.event_type == 'entry' %}Entrée{% else %}Sortie{% endif %}
+            </span>
+            <strong>{{ event.plate }}</strong>
+            <span>{{ event.event_datetime.strftime("%d/%m/%Y %H:%M") }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">Aucun événement enregistré.</p>
+    {% endif %}
+  </section>
+{% endblock %}

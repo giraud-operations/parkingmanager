@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-title">
+    <div>
+      <p class="eyebrow">Véhicule</p>
+      {% if is_edit %}
+        <h1>Modifier {{ vehicle.plate }}</h1>
+      {% else %}
+        <h1>Nouveau véhicule</h1>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="panel narrow">
+    <form class="form" method="post">
+      <label for="plate">Plaque</label>
+      <input
+        id="plate"
+        name="plate"
+        type="text"
+        value="{{ vehicle.plate if vehicle else '' }}"
+        pattern="[A-HJ-NP-TV-Z0-9]+"
+        maxlength="20"
+        required
+        {% if is_edit %}readonly{% endif %}
+      >
+
+      <label for="vehicle_type">Type</label>
+      <select id="vehicle_type" name="vehicle_type" required>
+        {% for type in vehicle_types %}
+          <option value="{{ type }}" {% if vehicle and vehicle.vehicle_type == type %}selected{% endif %}>{{ type }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="owner">Propriétaire</label>
+      <input id="owner" name="owner" type="text" value="{{ vehicle.owner if vehicle else '' }}">
+
+      <div class="actions">
+        <button class="button button-primary" type="submit">Enregistrer</button>
+        {% if is_edit %}
+          <a class="button" href="/vehicles/{{ vehicle.plate }}">Annuler</a>
+        {% else %}
+          <a class="button" href="/">Annuler</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+{% endblock %}
